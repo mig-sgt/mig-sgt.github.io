@@ -170,7 +170,10 @@ footer img{width:110px;height:auto;margin:0 auto;opacity:.9}
 .season{position:relative;background:var(--pink);color:var(--cream);overflow:hidden;padding:0 0 56px;isolation:isolate;transition:background-color 1.4s}
 .season.shown{background:var(--terra)}
 #stage{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}
-.season .wrap{position:relative;z-index:2;padding-top:clamp(74px,14vw,120px)}
+#stage .tw{transform-box:fill-box;transform-origin:center;animation:tw 2.4s ease-in-out infinite}#stage .tw1{animation-delay:-.8s}#stage .tw2{animation-delay:-1.6s}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.5)}50%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#stage .tw{animation:none}}
+.season .wrap{position:relative;z-index:2;padding-top:calc(var(--sh,100px) * .95 + 8px)}
 .st-title{text-align:center;margin:0;line-height:1;opacity:0;transform:translateY(min(26vh,220px)) scale(.94);transition:opacity 1.2s,transform 1.6s cubic-bezier(.3,.7,.2,1)}
 .st-title .k{display:block;font-family:'Kudry',serif;font-weight:400;color:var(--terra);font-size:clamp(26px,5vw,40px);letter-spacing:.04em;margin:0 0 -.1em .3em;transition:color 1.4s}
 .st-title .s{display:block;font-family:'Sloop',serif;font-weight:400;color:var(--terra);font-size:clamp(52px,12.5vw,120px);line-height:.95;text-wrap:balance;transition:color 1.4s}
@@ -513,48 +516,79 @@ body.qz-lock{overflow:hidden}
   }
 
   // ---- театр: кулисы открываются → надпись → коллекция
-  const C = {blush:'#F3B9C9', mid:'#E68EA9', deep:'#A83A5C', light:'#FDE4EC', gold:'#D9A441', tassel:'#D4628A'};
+  const C = {blush:'#F6CCD6', mid:'#E297AB', rose:'#C9637F', deep:'#8E2442', light:'#FFF0F4', gold:'#D6A54A', tassel:'#C9577D'};
   let stT = 0, stStarted = false;
   const lerp = (a, b, t) => a + (b - a) * t, cl = x => Math.max(0, Math.min(1, x));
+  // псевдослучайные, но одинаковые при каждой перерисовке
+  const rnd = (i => () => (i = (i * 16807) % 2147483647) / 2147483647);
+  const star8 = (x, y, r, fill) => { let d = ''; for (let k = 0; k < 16; k++) { const a = Math.PI * k / 8, rr = k % 2 ? r * .32 : r; d += (k ? 'L' : 'M') + (x + rr * Math.sin(a)).toFixed(1) + ' ' + (y - rr * Math.cos(a)).toFixed(1); } return '<path d="' + d + 'Z" fill="' + fill + '" stroke="' + C.gold + '" stroke-width="1"/>'; };
+  const glint = (x, y, r, cls) => '<path class="' + cls + '" d="M' + x + ' ' + (y - r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + 'Z" fill="#fff"/>';
   function stageDraw(){
     const sec = document.getElementById('season'), sv = document.getElementById('stage');
     if (!sec || sec.hidden) return;
-    const W = sec.clientWidth, H = sec.clientHeight, t = stT;
-    const sH = Math.min(170, Math.max(120, W * .3)), ty = Math.min(H * .4, 470);
-    const xt = lerp(W * .5, W * .2, t), tx = lerp(W * .5, W * .055, t), bx = lerp(W * .5, W * .16, t);
-    const c1 = [xt, ty * .45], c2 = [lerp(W * .5, tx + W * .09, t), ty * .78], c3 = [lerp(W * .5, tx - W * .01, t), ty + (H - ty) * .35], c4 = [bx - W * .03 * t, H * .86];
+    const W = sec.clientWidth, H = sec.clientHeight, t = stT, R = rnd(11);
+    const sH = Math.min(170, Math.max(92, W * .2)); sec.style.setProperty('--sh', sH + 'px'), ty = Math.min(H * .4, 460);
+    const xt = lerp(W * .5, W * .2, t), tx = lerp(W * .5, W * .045, t), bx = lerp(W * .5, W * .17, t);
+    const c1 = [xt, ty * .45], c2 = [lerp(W * .5, tx + W * .1, t), ty * .78], c3 = [lerp(W * .5, tx - W * .01, t), ty + (H - ty) * .3], c4 = [bx - W * .05 * t, H * .84];
     const edge = f => 'M' + xt * f + ' 0C' + c1[0] * f + ' ' + c1[1] + ' ' + c2[0] * f + ' ' + c2[1] + ' ' + tx * f + ' ' + ty + 'C' + c3[0] * f + ' ' + c3[1] + ' ' + c4[0] * f + ' ' + c4[1] + ' ' + bx * f + ' ' + H;
-    let panel = '<path d="M0 0L' + xt + ' 0' + edge(1).replace(/^M[^C]*/, '') + 'L0 ' + H + 'Z" fill="url(#cg)"/>';
-    [.14, .3, .45, .6, .74, .87].forEach((f, i) => panel += '<path d="' + edge(f) + '" fill="none" stroke="' + C.deep + '" stroke-width="' + W * (.022 + (i % 2) * .012) + '" opacity=".28" filter="url(#soft)"/>' +
-      '<path d="' + edge(f + .06) + '" fill="none" stroke="' + C.light + '" stroke-width="' + W * .012 + '" opacity=".55" filter="url(#soft)"/>');
-    [.38, .67, .95].forEach(f => panel += '<path d="' + edge(f) + '" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 8" opacity=".9"/>');
-    panel += '<path d="' + edge(1) + '" fill="none" stroke="' + C.deep + '" stroke-width="1.4" opacity=".55"/>' +
-      '<path d="M0 ' + (H - 5) + 'L' + bx + ' ' + (H - 5) + '" stroke="' + C.gold + '" stroke-width="8" stroke-dasharray="2 3"/>';
-    const ta = cl((t - .55) / .35);   // подхват появляется, когда кулиса собрана
-    panel += '<g opacity="' + ta + '"><path d="M-4 ' + (ty - 6) + 'Q' + tx * .6 + ' ' + (ty + 10) + ' ' + (tx + 8) + ' ' + ty + '" fill="none" stroke="' + C.gold + '" stroke-width="6" stroke-linecap="round"/>' +
-      '<path d="M-4 ' + (ty - 6) + 'Q' + tx * .6 + ' ' + (ty + 10) + ' ' + (tx + 8) + ' ' + ty + '" fill="none" stroke="#fff3d6" stroke-width="2" stroke-dasharray="3 5" opacity=".7"/>' +
-      '<circle cx="' + (tx + 6) + '" cy="' + (ty + 4) + '" r="6" fill="' + C.gold + '"/><path d="M' + (tx + 6) + ' ' + (ty + 8) + 'v14" stroke="' + C.gold + '" stroke-width="2"/>' +
-      '<path d="M' + (tx - 2) + ' ' + (ty + 26) + 'Q' + (tx + 6) + ' ' + (ty + 14) + ' ' + (tx + 14) + ' ' + (ty + 26) + 'L' + (tx + 16) + ' ' + (ty + 58) + 'L' + (tx - 4) + ' ' + (ty + 58) + 'Z" fill="' + C.tassel + '"/>' +
-      '<path d="M' + (tx + 2) + ' ' + (ty + 32) + 'V' + (ty + 56) + 'M' + (tx + 6) + ' ' + (ty + 30) + 'V' + (ty + 57) + 'M' + (tx + 10) + ' ' + (ty + 32) + 'V' + (ty + 56) + '" stroke="#f7a8c2" stroke-width="1.2"/>' +
-      '<rect x="' + (tx - 3) + '" y="' + (ty + 24) + '" width="18" height="5" rx="2" fill="' + C.gold + '"/></g>';
-    // нити со звёздочками у краёв сцены
-    const orn = x => '<g opacity="' + ta + '"><path d="M' + x + ' ' + sH * .55 + 'V' + (sH * .55 + 120) + '" stroke="' + C.gold + '" stroke-width="2" stroke-dasharray="10 3"/>' +
-      '<circle cx="' + x + '" cy="' + (sH * .55 + 60) + '" r="4" fill="#C2456E"/><circle cx="' + x + '" cy="' + (sH * .55 + 96) + '" r="3.5" fill="#fff6ef"/>' +
-      '<path transform="translate(' + x + ' ' + (sH * .55 + 132) + ')" d="M0-13L2.6-3.5 12-6 4.5 0 12 6 2.6 3.5 0 13-2.6 3.5-12 6-4.5 0-12-6-2.6-3.5Z" fill="#F8D8E2" stroke="' + C.gold + '" stroke-width="1.2"/></g>';
-    // драпировка сверху: три полупрозрачных слоя
-    let swag = '';
-    [0, 1, 2].forEach(k => {
-      const yS = sH * (1 - k * .17), yC = sH * (.5 - k * .1);
-      const d = 'M-2 -2L' + (W + 2) + ' -2L' + (W + 2) + ' ' + yS + 'Q' + W / 2 + ' ' + (2 * yC - yS) + ' -2 ' + yS + 'Z';
-      swag += '<path d="' + d + '" fill="' + [C.deep, C.mid, C.blush][k] + '" opacity="' + [.85, .9, .95][k] + '"/>';
-      [.35, .62, .85].forEach(f => { const y1 = yS * f, yc = (2 * yC - yS) * f;
-        swag += '<path d="M-2 ' + y1 + 'Q' + W / 2 + ' ' + yc + ' ' + (W + 2) + ' ' + y1 + '" fill="none" stroke="' + (k === 2 ? C.light : C.deep) + '" stroke-width="' + (k === 2 ? 5 : 7) + '" opacity="' + (k === 2 ? .6 : .3) + '" filter="url(#soft)"/>'; });
-      swag += '<path d="M-2 ' + (yS - 4) + 'Q' + W / 2 + ' ' + (2 * yC - yS - 4) + ' ' + (W + 2) + ' ' + (yS - 4) + '" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 8" opacity=".9"/>';
+    const shape = 'M0 0L' + xt + ' 0' + edge(1).replace(/^M[^C]*/, '') + 'L0 ' + H + 'Z';
+    // кулиса: акварельные складки, сетка-кружево, золотые прожилки, блёстки
+    let p = '<path d="' + shape + '" fill="url(#cg)"/><g clip-path="url(#cc)">' +
+      '<rect width="' + W / 2 + '" height="' + H + '" fill="url(#lace)" opacity=".55"/>';
+    [.12, .26, .4, .55, .68, .8, .92].forEach((f, i) => {
+      p += '<path d="' + edge(f) + '" fill="none" stroke="' + (i % 2 ? C.rose : C.deep) + '" stroke-width="' + W * (.02 + (i % 3) * .01) + '" opacity="' + (i % 2 ? .35 : .22) + '" filter="url(#soft)"/>' +
+           '<path d="' + edge(f + .05) + '" fill="none" stroke="' + C.light + '" stroke-width="' + W * .014 + '" opacity=".6" filter="url(#soft)"/>';
+      if (i % 3 === 1) p += '<path d="' + edge(f + .025) + '" fill="none" stroke="' + C.gold + '" stroke-width="1.6" stroke-dasharray="' + (40 + i * 9) + ' ' + (70 + i * 13) + '" opacity=".85"/>';
     });
+    [.33, .6, .86].forEach(f => p += '<path d="' + edge(f) + '" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0 7" opacity=".85"/>');
+    for (let k = 0; k < 26; k++) { const y = R() * H, f = .1 + R() * .85; // пайетки
+      const yy = y, x = (yy < ty ? lerp(xt, tx, yy / ty) : lerp(tx, bx, (yy - ty) / (H - ty))) * f;
+      p += '<ellipse cx="' + x + '" cy="' + yy + '" rx="' + (2 + R() * 3) + '" ry="' + (1.5 + R() * 2) + '" fill="' + (k % 3 ? '#fff' : C.mid) + '" opacity=".7"/>'; }
+    p += '</g><path d="' + edge(1) + '" fill="none" stroke="' + C.deep + '" stroke-width="1.2" opacity=".45"/>';
+    // золотая бахрома по низу
+    p += '<path d="M0 ' + (H - 7) + 'L' + bx + ' ' + (H - 7) + '" stroke="' + C.gold + '" stroke-width="11" stroke-dasharray="2 2.5"/><path d="M0 ' + (H - 13) + 'L' + bx + ' ' + (H - 13) + '" stroke="#b9862f" stroke-width="2"/>';
+    const ta = cl((t - .55) / .35);
+    // подхват: витой шнур и кисть
+    const rope = 'M-4 ' + (ty - 8) + 'Q' + tx * .55 + ' ' + (ty + 12) + ' ' + (tx + 8) + ' ' + ty;
+    p += '<g opacity="' + ta + '"><path d="' + rope + '" fill="none" stroke="#b9862f" stroke-width="8" stroke-linecap="round"/><path d="' + rope + '" fill="none" stroke="' + C.gold + '" stroke-width="6" stroke-dasharray="4 3" stroke-linecap="round"/>' +
+      '<circle cx="' + (tx + 6) + '" cy="' + (ty + 4) + '" r="6.5" fill="' + C.gold + '"/><path d="M' + (tx + 6) + ' ' + (ty + 9) + 'v10" stroke="' + C.gold + '" stroke-width="2"/>' +
+      '<path d="M' + (tx - 1) + ' ' + (ty + 26) + 'Q' + (tx + 6) + ' ' + (ty + 13) + ' ' + (tx + 13) + ' ' + (ty + 26) + 'Q' + (tx + 19) + ' ' + (ty + 46) + ' ' + (tx + 16) + ' ' + (ty + 62) + 'L' + (tx - 4) + ' ' + (ty + 62) + 'Q' + (tx - 7) + ' ' + (ty + 46) + ' ' + (tx - 1) + ' ' + (ty + 26) + 'Z" fill="' + C.tassel + '"/>' +
+      '<path d="M' + (tx + 1) + ' ' + (ty + 34) + 'V' + (ty + 60) + 'M' + (tx + 6) + ' ' + (ty + 31) + 'V' + (ty + 61) + 'M' + (tx + 11) + ' ' + (ty + 34) + 'V' + (ty + 60) + '" stroke="#F2A7BF" stroke-width="1.2"/>' +
+      '<rect x="' + (tx - 4) + '" y="' + (ty + 22) + '" width="20" height="6" rx="3" fill="' + C.gold + '"/></g>';
+    // нить с бусинами и звездой
+    const sx = lerp(W * .5, W * .13, t), s0 = sH * 1.1, s1 = s0 + Math.min(260, H * .26);
+    p += '<g opacity="' + ta + '"><path d="M' + sx + ' ' + s0 + 'V' + s1 + '" stroke="' + C.gold + '" stroke-width="2.2" stroke-dasharray="14 3"/>' +
+      '<circle cx="' + sx + '" cy="' + (s0 + 30) + '" r="4.5" fill="' + C.deep + '"/><ellipse cx="' + sx + '" cy="' + (s0 + 70) + '" rx="5" ry="7" fill="#FFF5F0" stroke="' + C.gold + '"/>' +
+      '<path d="M' + (sx - 5) + ' ' + (s0 + 112) + 'L' + sx + ' ' + (s0 + 102) + 'L' + (sx + 5) + ' ' + (s0 + 112) + 'L' + sx + ' ' + (s0 + 124) + 'Z" fill="#F3E3A8" stroke="' + C.gold + '"/>' +
+      star8(sx, s1 + 12, 15, '#F8DDE5') + '<circle cx="' + sx + '" cy="' + (s1 + 12) + '" r="3" fill="' + C.deep + '"/></g>';
+    // драпировка в углу: три слоя фестонов
+    let sw = '';
+    [[1.75, .3, C.deep, .9], [1.45, .24, C.rose, .92], [1.12, .17, C.mid, .95], [.8, .1, C.blush, .97]].forEach(([dy, dx, col, op], k) => {
+      const y = sH * dy, x0 = W * (.4 + .025 * k);
+      const band = 'M' + x0 + ' -2Q' + W * dx + ' ' + y * .95 + ' -2 ' + y + 'L-2 -2Z';
+      sw += '<path d="' + band + '" fill="' + col + '" opacity="' + op + '"/>' +
+        '<path d="M' + (x0 - 6) + ' -2Q' + W * dx + ' ' + (y * .95 - 9) + ' -2 ' + (y - 8) + '" fill="none" stroke="' + C.light + '" stroke-width="' + (6 - k) + '" opacity=".55" filter="url(#soft)"/>' +
+        '<path d="M' + (x0 - 3) + ' -2Q' + W * dx + ' ' + (y * .95 - 3) + ' -2 ' + (y - 3) + '" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 7" opacity=".85"/>';
+      if (k % 2) sw += '<path d="M' + (x0 - 12) + ' -2Q' + W * dx + ' ' + (y * .95 - 16) + ' -2 ' + (y - 16) + '" fill="none" stroke="' + C.gold + '" stroke-width="1.6" stroke-dasharray="60 40" opacity=".8"/>';
+    });
+    sw += '<path d="M' + W * .4 + ' -2Q' + W * .25 + ' ' + sH * .6 + ' ' + W * .05 + ' ' + sH * 1.1 + '" fill="none" stroke="url(#lace)" stroke-width="18" opacity=".5"/>';
+    // центральный фестон
+    const cs = 'M' + W * .3 + ' -2Q' + W * .5 + ' ' + sH * .95 + ' ' + W * .7 + ' -2Z';
+    const center = '<path d="' + cs + '" fill="' + C.rose + '" opacity=".92"/><path d="M' + W * .28 + ' -2Q' + W * .5 + ' ' + sH * .72 + ' ' + W * .72 + ' -2Z" fill="' + C.mid + '"/>' +
+      '<path d="M' + W * .32 + ' -2Q' + W * .5 + ' ' + sH * .48 + ' ' + W * .68 + ' -2Z" fill="' + C.blush + '"/>' +
+      '<path d="M' + W * .26 + ' 2Q' + W * .5 + ' ' + sH * .9 + ' ' + W * .74 + ' 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 7" opacity=".85"/>' +
+      '<path d="M' + W * .3 + ' 2Q' + W * .5 + ' ' + sH * .62 + ' ' + W * .7 + ' 2" fill="none" stroke="' + C.gold + '" stroke-width="1.6" opacity=".8"/>';
+    // мерцающие блёстки
+    let gl = ''; const G = rnd(5);
+    for (let k = 0; k < 14; k++) { const y = G() * Math.min(H, 900), x = G() < .5 ? G() * W * .16 : W - G() * W * .16; gl += glint(x, y, 4 + G() * 5, 'tw tw' + (k % 3)); }
+    for (let k = 0; k < 6; k++) gl += glint(G() * W, G() * sH * .9, 3 + G() * 4, 'tw tw' + (k % 3));
     sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    sv.innerHTML = '<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="' + C.deep + '"/><stop offset=".35" stop-color="' + C.mid + '"/><stop offset="1" stop-color="' + C.blush + '"/></linearGradient>' +
-      '<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>' +
-      '<g>' + panel + orn(W * .1) + '</g><g transform="translate(' + W + ' 0) scale(-1 1)">' + panel + orn(W * .1) + '</g>' + swag;
+    sv.innerHTML = '<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="' + C.deep + '"/><stop offset=".3" stop-color="' + C.rose + '"/><stop offset=".65" stop-color="' + C.mid + '"/><stop offset="1" stop-color="' + C.blush + '"/></linearGradient>' +
+      '<pattern id="lace" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.3" fill="none" stroke="#fff" stroke-width=".7" opacity=".6"/></pattern>' +
+      '<clipPath id="cc"><path d="' + shape + '"/></clipPath>' +
+      '<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>' +
+      '<g>' + p + '</g><g transform="translate(' + W + ' 0) scale(-1 1)">' + p + '</g>' +
+      '<g>' + sw + '</g><g transform="translate(' + W + ' 0) scale(-1 1)">' + sw + '</g>' + center + gl;
   }
   function stageRun(){
     if (stStarted) return; stStarted = true;
