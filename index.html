@@ -33,6 +33,8 @@ img{display:block;max-width:100%}
 .center{text-align:center}
 
 /* scallops */
+.divider{height:44px;margin:18px 0 26px;position:relative;z-index:5;pointer-events:none;background:radial-gradient(circle at 50% 50%,#EAB4C4 21.3px,transparent 22px) 0 0/32px 44px repeat-x}
+.season[hidden]+.divider{display:none}
 .scal-top,.scal-bottom{height:44px;margin:-22px 0;position:relative;z-index:5;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--c) 21.3px,transparent 22px) 0 0/32px 44px repeat-x}
 
 /* sparkles */
@@ -300,6 +302,7 @@ body.qz-lock{overflow:hidden}
   </div>
 </section>
 
+<div class="divider" aria-hidden="true"></div>
 <section class="catalog" id="catalog">
   <div class="wrap">
     <span class="spark" style="left:-10px;top:240px;width:120px;height:140px" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C12.5 9 13.8 11 19 12 13.8 13 12.5 15 12 24 11.5 15 10.2 13 5 12 10.2 11 11.5 9 12 0Z"/></svg></span>
@@ -317,6 +320,7 @@ body.qz-lock{overflow:hidden}
   </div>
 </section>
 
+<div class="divider" aria-hidden="true"></div>
 <section class="figs" id="figures">
   <div class="wrap">
     <span class="spark" style="right:-8px;top:60px;width:90px;height:110px" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C12.5 9 13.8 11 19 12 13.8 13 12.5 15 12 24 11.5 15 10.2 13 5 12 10.2 11 11.5 9 12 0Z"/></svg></span>
