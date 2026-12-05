@@ -76,6 +76,13 @@ img{display:block;max-width:100%}
 @supports not (grid-template-rows:subgrid){.card{display:flex;flex-direction:column;align-items:center}.card h3{min-height:2.4em}}
 .card .ph{width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:999px 999px 0 0;background:var(--beige)}
 .card .ph img{width:100%;height:100%;object-fit:cover}
+.card .ph{position:relative}
+.card .sl{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.card .sl::-webkit-scrollbar{display:none}
+.card .sl img{flex:0 0 100%;scroll-snap-align:center}
+.card .dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:7px;pointer-events:none}
+.card .dots button{pointer-events:auto;width:9px;height:9px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.25);cursor:pointer}
+.card .dots button[aria-current=true]{background:#fff;transform:scale(1.25)}
 .card .cat{color:var(--terra);font-size:clamp(28px,4.6vw,38px);line-height:1;margin:10px 0 6px}
 .card h3{font-family:'Kudry',serif;font-weight:400;font-size:clamp(20px,3.4vw,26px);line-height:1.2;margin:0 0 4px;text-wrap:balance}
 .card .price{font-size:clamp(19px,3vw,23px);margin:0 0 14px;white-space:nowrap}
@@ -413,13 +420,33 @@ body.qz-lock{overflow:hidden}
     ['Взрослые','Набор «Солнце и звёзды»',5760,'1JaJlmH4PAqwS7xFUZvNowwUHyulNyx6k']
   ].map(([cat,name,price,photo]) => ({cat,name,price,photo})), collections:[], reviews:[]};
 
+  // в ячейке «Фото» можно поставить 2–3 ссылки — каждую с новой строки (или через запятую)
+  const pics = i => [i.photo, i.photo2, i.photo3].join('\n').split(/[\s,;]+/).map(toImg).filter((x, n, a) => x && a.indexOf(x) === n).slice(0, 5);
+  function phs(i){
+    const l = pics(i);
+    if (!l.length) return '';
+    const imgs = l.map((src, n) => '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(src) + '" alt="' + esc(i.name) + (l.length > 1 ? ' — фото ' + (n + 1) : '') + '">').join('');
+    if (l.length < 2) return imgs;
+    return '<div class="sl">' + imgs + '</div><div class="dots">' + l.map((_, n) => '<button type="button" aria-label="Фото ' + (n + 1) + '" aria-current="' + (n === 0) + '"></button>').join('') + '</div>';
+  }
+  document.addEventListener('scroll', e => {
+    const sl = e.target; if (!sl.classList || !sl.classList.contains('sl')) return;
+    const n = Math.round(sl.scrollLeft / sl.clientWidth);
+    sl.parentNode.querySelectorAll('.dots button').forEach((b, k) => b.setAttribute('aria-current', k === n));
+  }, true);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.card .dots button'); if (!b) return;
+    const sl = b.closest('.ph').querySelector('.sl'), k = [...b.parentNode.children].indexOf(b);
+    sl.scrollTo({left: k * sl.clientWidth, behavior: 'smooth'});
+  });
+
   const card = (i, label) =>
     '<article class="card">' +
-      '<div class="ph">' + (toImg(i.photo) ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(toImg(i.photo)) + '" alt="' + esc(i.name) + '">' : '') + '</div>' +
+      '<div class="ph">' + phs(i) + '</div>' +
       '<p class="cat sloop">' + esc(String(label || '').toLowerCase()) + '</p>' +
       '<h3>' + esc(i.name) + '</h3>' +
       '<p class="price">' + esc(price(i.price)) + '</p>' +
-      '<a class="want" href="#zayavka" data-quiz data-name="' + esc(i.name) + '" data-price="' + esc(price(i.price)) + '" data-photo="' + esc(toImg(i.photo)) + '"><span class="sloop">Х</span><span class="kudry">очу такой</span></a>' +
+      '<a class="want" href="#zayavka" data-quiz data-name="' + esc(i.name) + '" data-price="' + esc(price(i.price)) + '" data-photo="' + esc(pics(i)[0] || '') + '"><span class="sloop">Х</span><span class="kudry">очу такой</span></a>' +
     '</article>';
 
   const tabs = document.getElementById('tabs'), grid = document.getElementById('grid');
