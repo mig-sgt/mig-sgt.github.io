@@ -277,7 +277,20 @@ body.qz-lock{overflow:hidden}
 .qz-check a{color:inherit;text-decoration:underline}
 @media(max-width:600px){.qz{padding:0;align-items:stretch}.qz-box{max-height:none;height:100svh;border:0;border-radius:0}}
 .qz{--qz-bg:var(--cream);--qz-fg:var(--choc);--qz-line:var(--line);--qz-soft:rgba(176,92,59,.07);--qz-accent:var(--terra);--qz-on-accent:#fff;--qz-font:'Playfair',Georgia,serif;--qz-hand:'Kudry','Playfair',serif;--qz-r:16px;--qz-r-btn:999px;--qz-r-box:24px;--qz-hand-size:1.25em}
+.ck{position:fixed;left:12px;right:12px;bottom:86px;z-index:60;max-width:520px;margin:0 auto;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:rgba(251,246,241,.97);box-shadow:0 8px 26px rgba(60,25,15,.18);font-size:13px;line-height:1.35;color:var(--choc)}
+.ck[hidden]{display:none}.ck p{margin:0;flex:1}.ck a{color:var(--terra)}
+.ck button{flex:none;border:0;border-radius:999px;background:var(--terra);color:#fff;padding:9px 16px;font:inherit;font-size:13px;cursor:pointer}
 </style>
+<!-- Yandex.Metrika counter -->
+<script>
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r)return;}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=114898729','ym');
+ym(114898729,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:true,trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114898729" style="position:absolute;left:-9999px" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
 </head>
 <body>
 
@@ -593,7 +606,7 @@ body.qz-lock{overflow:hidden}
       '<g>' + sw + '</g><g transform="translate(' + W + ' 0) scale(-1 1)">' + sw + '</g>' + center + gl;
   }
   function stageRun(){
-    if (stStarted) return; stStarted = true;
+    if (stStarted) return; stStarted = true; goal('collection_seen');
     const sec = document.getElementById('season');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stT = 1; stageDraw(); sec.classList.add('titled', 'shown'); return; }
     const t0 = performance.now() + 500, dur = 3800, ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -777,7 +790,7 @@ body.qz-lock{overflow:hidden}
   const POLICY_URL = 'privacy.html';      // страница политики конфиденциальности
   const PD_TEXT = 'Даю согласие на обработку персональных данных для выполнения заказа';
   const REMIND_TEXT = 'Напомнить мне об этом празднике в следующем году — согласен(на) на информационные и рекламные сообщения';
-  const POLICY_VER = '2026-12-02';
+  const POLICY_VER = '2026-12-05';
   const TG = 'https://t.me/mig_sgt_bot', MAX = 'https://max.ru/se14687170_bot';
   const $ = id => document.getElementById(id);
   const qz = $('qz'), body = $('qzBody'), err = $('qzErr');
@@ -838,6 +851,7 @@ body.qz-lock{overflow:hidden}
       row('Напомнить через год', l.remind === '1' ? 'да ✅' : '') + '</div>';
   }
   function done(ok){
+    goal(ok ? 'lead_sent' : 'lead_error');
     $('qzBar').style.width = '100%'; $('qzHead').textContent = ''; $('qzNav').style.display = 'none'; err.textContent = '';
     body.innerHTML = '<div class="qz-done"><span class="qh">' + hand(ok ? 'Спасибо!' : 'Почти...') + '</span>' +
       (ok ? '<p>Заявка у мастера. Скоро свяжемся с вами и пришлём реквизиты для предоплаты.</p>'
@@ -859,6 +873,7 @@ body.qz-lock{overflow:hidden}
   }
   function open(el, preset){
     set = el && el.dataset.name ? {name:el.dataset.name, price:el.dataset.price || '', photo:el.dataset.photo || ''} : null;
+    if (!preset) goal(set ? 'want_click' : 'form_open', set ? {set: set.name} : undefined);
     a = {}; step = 0; last = el;
     if (preset) {
       set = preset.set; a = preset.a;
@@ -901,6 +916,21 @@ body.qz-lock{overflow:hidden}
   });
   if (!fromUrl() && location.hash === '#zayavka') open(null);
 }
+</script>
+<div class="ck" id="ck" hidden><p>Сайт использует cookie и Яндекс Метрику, чтобы понимать, что удобно посетителям. <a href="privacy.html#cookie">Подробнее</a></p><button type="button" id="ckOk">Хорошо</button></div>
+<script>
+  // цели для Яндекс Метрики
+  function goal(name, params){ try { window.ym && ym(114898729, 'reachGoal', name, params); } catch (e) {} }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]'); if (!a) return;
+    if (/t\.me\//.test(a.href)) goal('tg_click'); else if (/max\.ru\//.test(a.href)) goal('max_click');
+  });
+  (function(){
+    const k = 'mig_ck', b = document.getElementById('ck');
+    let seen = false; try { seen = localStorage.getItem(k) === '1'; } catch (e) {}
+    if (!seen) b.hidden = false;
+    document.getElementById('ckOk').onclick = () => { b.hidden = true; try { localStorage.setItem(k, '1'); } catch (e) {} };
+  })();
 </script>
 </body>
 </html>
