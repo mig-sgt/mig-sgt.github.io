@@ -33,8 +33,7 @@ img{display:block;max-width:100%}
 .center{text-align:center}
 
 /* scallops */
-.scal-top{height:9px;margin-top:-9px;position:relative;z-index:2;background:radial-gradient(13px 9px at 50% 100%,var(--c) 96%,transparent 100%) 0 0/26px 9px repeat-x}
-.scal-bottom{height:9px;position:relative;z-index:2;background:radial-gradient(13px 9px at 50% 0,var(--c) 96%,transparent 100%) 0 0/26px 9px repeat-x}
+.scal-top,.scal-bottom{height:44px;margin:-22px 0;position:relative;z-index:5;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--c) 21.3px,transparent 22px) 0 0/32px 44px repeat-x}
 
 /* sparkles */
 .spark{position:absolute;color:#FFFFFF;opacity:.5;pointer-events:none;z-index:0}
@@ -167,29 +166,23 @@ footer img{width:110px;height:auto;margin:0 auto;opacity:.9}
 
 /* season + reviews from sheet */
 .season[hidden],.reviews[hidden]{display:none}
-/* paper theatre: pink pelmet, curtains open, title, big photos */
-.season{position:relative;background:var(--terra);color:var(--cream);overflow:hidden;padding:0 0 46px;isolation:isolate}
-.season::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background:radial-gradient(ellipse 70% 45% at 50% 38%,#d98a66,transparent 70%)}
-.valance{position:relative;z-index:4;height:var(--vh,118px);margin-bottom:calc(var(--vh,118px) * -.42);pointer-events:none}
-.valance svg{display:block;width:100%;height:100%;overflow:visible}
-.curtain{position:absolute;top:24px;bottom:0;width:51%;z-index:3;pointer-events:none;transition:transform 3.4s cubic-bezier(.55,0,.2,1) .5s}
-.curtain svg{display:block;width:100%;height:100%}
-.curtain.l{left:0;transform-origin:0 0}
-.curtain.r{right:0;transform-origin:100% 0}
-.tie{position:absolute;top:56%;width:30px;height:64px;z-index:3;opacity:0;transition:opacity .6s 3.2s;pointer-events:none}
-.tie.l{left:calc(51% * .19 - 12px)}.tie.r{right:calc(51% * .19 - 12px)}
-.season.open .curtain{transform:scaleX(.19)}
-.season.open .tie{opacity:1}
-.season .wrap{position:relative;z-index:2;padding-top:calc(var(--vh,118px) * .42 + 4px)}
-.st-title{text-align:center;margin:0;line-height:1;opacity:0;transform:translateY(24px) scale(.96);transition:opacity 1s 2.6s,transform 1.2s 2.6s cubic-bezier(.2,.8,.2,1)}
-.st-title .k{display:block;font-family:'Kudry',serif;font-weight:400;color:var(--pink);font-size:clamp(26px,5vw,40px);letter-spacing:.04em;margin:0 0 -.1em .3em}
-.st-title .s{display:block;font-family:'Sloop',serif;font-weight:400;color:var(--pink);font-size:clamp(70px,17vw,150px);line-height:.95;text-wrap:balance}
-.season.open .st-title{opacity:1;transform:none}
+/* theatre: curtains open → title → collection */
+.season{position:relative;background:var(--pink);color:var(--cream);overflow:hidden;padding:0 0 56px;isolation:isolate;transition:background-color 1.4s}
+.season.shown{background:var(--terra)}
+#stage{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.season .wrap{position:relative;z-index:2;padding-top:clamp(74px,14vw,120px)}
+.st-title{text-align:center;margin:0;line-height:1;opacity:0;transform:translateY(min(26vh,220px)) scale(.94);transition:opacity 1.2s,transform 1.6s cubic-bezier(.3,.7,.2,1)}
+.st-title .k{display:block;font-family:'Kudry',serif;font-weight:400;color:var(--terra);font-size:clamp(26px,5vw,40px);letter-spacing:.04em;margin:0 0 -.1em .3em;transition:color 1.4s}
+.st-title .s{display:block;font-family:'Sloop',serif;font-weight:400;color:var(--terra);font-size:clamp(52px,12.5vw,120px);line-height:.95;text-wrap:balance;transition:color 1.4s}
+.season.titled .st-title{opacity:1;transform:translateY(min(26vh,220px))}
+.season.shown .st-title{transform:none}
+.season.shown .st-title .k,.season.shown .st-title .s{color:var(--pink)}
 .coll+.coll{margin-top:56px}
-.st-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:30px calc(50% - min(39vw,210px)) 8px;margin:0 -20px}
+.st-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:30px calc(50% - min(33vw,210px)) 8px;margin:0 -20px}
 .st-track::-webkit-scrollbar{display:none}
-.st-card{flex:0 0 min(78vw,420px);scroll-snap-align:center;text-align:center;opacity:0;transform:translateY(40px);transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1)}
-.season.open .st-card{opacity:1;transform:none;transition-delay:calc(3.1s + var(--n,0) * .18s)}
+.st-card{flex:0 0 min(66vw,420px);scroll-snap-align:center;text-align:center;opacity:0;transform:translateY(40px);transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.season.shown .st-card{opacity:1;transform:none;transition-delay:calc(.9s + var(--n,0) * .18s)}
+.st-nav{opacity:0;transition:opacity .8s 1.4s}.season.shown .st-nav{opacity:1}
 .st-ph{position:relative;aspect-ratio:4/5;background:#8d4429;box-shadow:0 18px 30px rgba(50,20,10,.35)}
 .st-ph img{width:100%;height:100%;object-fit:cover}
 .st-th{display:flex;justify-content:center;gap:8px;margin:12px 0 0}
@@ -203,7 +196,7 @@ footer img{width:110px;height:auto;margin:0 auto;opacity:.9}
 .st-nav{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:22px}
 .st-nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(246,226,234,.6);background:none;color:var(--pink);font-size:20px;cursor:pointer}
 .st-nav span{font-size:16px;letter-spacing:.1em;min-width:4em;text-align:center}
-@media(prefers-reduced-motion:reduce){.curtain,.tie,.st-title,.st-card{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.season,.st-title,.st-title span,.st-card,.st-nav{transition:none!important}}
 .reviews{position:relative;padding-bottom:40px}
 .rv-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 2px 14px;position:relative;z-index:1;scrollbar-width:none}
 .rv-track::-webkit-scrollbar{display:none}
@@ -299,14 +292,7 @@ body.qz-lock{overflow:hidden}
 <div class="scal-top" style="--c:var(--pink)"></div>
 
 <section class="season" id="season" hidden>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
-    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
-  </defs></svg>
-  <div class="valance" id="valance" aria-hidden="true"></div>
-  <div class="curtain l" aria-hidden="true"></div><div class="curtain r" aria-hidden="true"></div>
-  <svg class="tie l" viewBox="0 0 30 64" aria-hidden="true"><g filter="url(#ink)" stroke="#3B2016" stroke-width="1.4"><path d="M3 10 Q15 2 27 10 Q15 18 3 10Z" fill="#D9A441"/><path d="M15 14 V24" fill="none"/><path d="M15 22 Q6 24 8 40 L6 60 Q15 64 24 60 L22 40 Q24 24 15 22Z" fill="#E2B65A"/><path d="M11 40 L10 58 M15 40 V60 M19 40 L20 58" fill="none" stroke-width="1"/></g></svg>
-  <svg class="tie r" viewBox="0 0 30 64" aria-hidden="true"><g filter="url(#ink)" stroke="#3B2016" stroke-width="1.4"><path d="M3 10 Q15 2 27 10 Q15 18 3 10Z" fill="#D9A441"/><path d="M15 14 V24" fill="none"/><path d="M15 22 Q6 24 8 40 L6 60 Q15 64 24 60 L22 40 Q24 24 15 22Z" fill="#E2B65A"/><path d="M11 40 L10 58 M15 40 V60 M19 40 L20 58" fill="none" stroke-width="1"/></g></svg>
+  <svg id="stage" aria-hidden="true"></svg>
   <div class="wrap">
     <span class="spark" style="right:-8px;top:120px;width:90px;height:110px" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C12.5 9 13.8 11 19 12 13.8 13 12.5 15 12 24 11.5 15 10.2 13 5 12 10.2 11 11.5 9 12 0Z"/></svg></span>
     <div id="colls"></div>
@@ -518,65 +504,76 @@ body.qz-lock{overflow:hidden}
     (data.collections || []).forEach(i => { const k = i.coll || 'Сезонная'; (groups[k] = groups[k] || []).push(i); });
     const names = Object.keys(groups);
     sec.hidden = !names.length;
-    const sc = sec.previousElementSibling; if (sc && sc.classList.contains('scal-top')) sc.style.setProperty('--c', sec.hidden ? 'var(--pink)' : 'var(--terra)');
-    if (!sec.hidden) requestAnimationFrame(drawValance);
     box.innerHTML = names.map(n =>
       '<div class="coll"><h2 class="st-title"><span class="k">коллекция</span><span class="s">' + esc(n) + '</span></h2>' +
       '<div class="st-track">' + groups[n].map(stCard).join('') + '</div>' +
       (groups[n].length > 1 ? '<div class="st-nav"><button type="button" data-d="-1" aria-label="Назад">←</button><span>1 / ' + groups[n].length + '</span><button type="button" data-d="1" aria-label="Вперёд">→</button></div>' : '') +
       '</div>').join('');
-    if (!sec.hidden && !sec.dataset.obs) {
-      sec.dataset.obs = 1;
-      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) sec.classList.add('open');
-      else { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { sec.classList.add('open'); io.disconnect(); } }, {threshold: .3}); io.observe(sec); }
-    }
+    if (!sec.hidden) stageInit();
   }
 
-  // ---- нарисованный театр: ламбрекен и кулисы
-  const ROSE = '#C2546B', PINK = '#F2CBD5', DEEP = '#9E3550', GOLD = '#D9A441', INK = '#3B2016';
-  function drawValance(){
-    const v = document.getElementById('valance'); if (!v) return;
-    const w = Math.max(320, v.clientWidth || innerWidth), H = w < 600 ? 118 : 150; v.style.setProperty('--vh', H + 'px');
-    const n = Math.max(7, Math.round(w / 44)), pw = w / n, k = H / 118;
-    let g = '<rect x="-4" y="-2" width="' + (w + 8) + '" height="' + 8 * k + '" fill="' + DEEP + '"/>';
-    for (let i = 0; i < n; i++) {
-      const x = i * pw, y0 = 6 * k, y1 = 30 * k, yb = 48 * k;
-      g += '<path d="M' + x + ' ' + y0 + ' L' + x + ' ' + y1 + ' Q' + (x + pw / 2) + ' ' + yb + ' ' + (x + pw) + ' ' + y1 + ' L' + (x + pw) + ' ' + y0 + 'Z" fill="' + (i % 2 ? PINK : ROSE) + '"/>' +
-           '<path d="M' + (x + pw * .36) + ' ' + y0 + ' L' + (x + pw * .36) + ' ' + (y1 + 9 * k) + ' M' + (x + pw * .64) + ' ' + y0 + ' L' + (x + pw * .64) + ' ' + (y1 + 9 * k) + '" stroke="' + (i % 2 ? ROSE : PINK) + '" stroke-width="' + pw * .12 + '" opacity=".55"/>' +
-           '<path d="M' + x + ' ' + y0 + ' L' + x + ' ' + y1 + ' Q' + (x + pw / 2) + ' ' + yb + ' ' + (x + pw) + ' ' + y1 + '" fill="none" stroke="' + INK + '" stroke-width="1.6"/>';
-    }
-    // свисающая драпировка
-    const q = (t, a, c, b) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t * b;
-    const t1 = 24 * k, t2 = 62 * k, c1 = 92 * k, c2 = 112 * k;
-    g += '<path d="M-2 ' + t1 + ' Q' + w / 2 + ' ' + t2 * 1.7 + ' ' + (w + 2) + ' ' + t1 + ' L' + (w + 2) + ' ' + (t1 + 20 * k) + ' Q' + w / 2 + ' ' + c2 * 1.62 + ' -2 ' + (t1 + 20 * k) + 'Z" fill="' + DEEP + '" stroke="' + INK + '" stroke-width="1.8"/>';
-    [.35, .7].forEach(f => g += '<path d="M' + w * .04 + ' ' + (t1 + 20 * k * f) + ' Q' + w / 2 + ' ' + (t2 * 1.7 + (c2 * 1.62 - t2 * 1.7) * f) + ' ' + w * .96 + ' ' + (t1 + 20 * k * f) + '" fill="none" stroke="' + INK + '" stroke-width="1.1" opacity=".75"/>' +
-      '<path d="M' + w * .08 + ' ' + (t1 + 20 * k * f - 4) + ' Q' + w / 2 + ' ' + (t2 * 1.7 + (c2 * 1.62 - t2 * 1.7) * f - 6) + ' ' + w * .92 + ' ' + (t1 + 20 * k * f - 4) + '" fill="none" stroke="' + ROSE + '" stroke-width="' + 5 * k + '" opacity=".5"/>');
-    // золотая бахрома по нижнему краю
-    const m = Math.round(w / 15);
-    for (let j = 1; j < m; j++) {
-      const t = j / m, x = q(t, -2, w / 2, w + 2), y = q(t, t1 + 20 * k, c2 * 1.62, t1 + 20 * k) + 3.5 * k;
-      g += '<path d="M' + (x - 4 * k) + ' ' + (y - 3 * k) + ' Q' + x + ' ' + (y + 9 * k) + ' ' + (x + 4 * k) + ' ' + (y - 3 * k) + 'Z" fill="' + GOLD + '" stroke="' + INK + '" stroke-width="1"/>';
-    }
-    // кисти по краям
-    [w * .05, w * .95].forEach(x => g += '<path d="M' + x + ' ' + 6 * k + ' V' + 40 * k + '" stroke="' + GOLD + '" stroke-width="2.4"/><path d="M' + (x - 6 * k) + ' ' + 50 * k + ' Q' + x + ' ' + 34 * k + ' ' + (x + 6 * k) + ' ' + 50 * k + ' L' + (x + 8 * k) + ' ' + 74 * k + ' L' + (x - 8 * k) + ' ' + 74 * k + 'Z" fill="' + GOLD + '" stroke="' + INK + '" stroke-width="1.3"/><path d="M' + (x - 3 * k) + ' ' + 56 * k + ' V' + 72 * k + ' M' + (x + 3 * k) + ' ' + 56 * k + ' V' + 72 * k + '" stroke="' + INK + '" stroke-width=".9"/>');
-    v.innerHTML = '<svg viewBox="0 -4 ' + w + ' ' + (H + 8) + '" preserveAspectRatio="none"><g filter="url(#ink)">' + g + '</g></svg>';
-  }
-  function drawCurtains(){
-    const st = n => { let r = ''; for (let i = 0; i < 9; i++) { const x = i * 200 / 9, ww = 200 / 9, wob = (i % 3 - 1) * 3;
-      r += '<path d="M' + x + ' 0 Q' + (x + wob) + ' 500 ' + x + ' 1000 L' + (x + ww) + ' 1000 Q' + (x + ww - wob) + ' 500 ' + (x + ww) + ' 0Z" fill="' + (i % 2 ? PINK : ROSE) + '"/>' +
-           '<path d="M' + (x + ww * .5) + ' 0 Q' + (x + ww * .5 + wob) + ' 500 ' + (x + ww * .5) + ' 1000" stroke="' + (i % 2 ? '#E6AFC0' : '#A9445B') + '" stroke-width="' + ww * .28 + '" opacity=".6"/>' +
-           '<path d="M' + x + ' 0 Q' + (x + wob) + ' 500 ' + x + ' 1000" fill="none" stroke="' + INK + '" stroke-width="1.2" vector-effect="non-scaling-stroke" opacity=".85"/>'; } return r; };
-    const body = st();
-    document.querySelectorAll('.curtain').forEach(c => {
-      const left = c.classList.contains('l');
-      const edge = left ? 'M0 0 H200 Q186 520 200 1000 Q100 975 0 1000Z' : 'M200 0 H0 Q14 520 0 1000 Q100 975 200 1000Z';
-      const id = 'cc' + (left ? 'l' : 'r');
-      c.innerHTML = '<svg viewBox="0 0 200 1000" preserveAspectRatio="none"><defs><clipPath id="' + id + '"><path d="' + edge + '"/></clipPath></defs>' +
-        '<g clip-path="url(#' + id + ')" filter="url(#ink)">' + body + '</g><path d="' + edge + '" fill="none" stroke="' + INK + '" stroke-width="2" vector-effect="non-scaling-stroke" filter="url(#ink)"/></svg>';
+  // ---- театр: кулисы открываются → надпись → коллекция
+  const C = {blush:'#F3B9C9', mid:'#E68EA9', deep:'#A83A5C', light:'#FDE4EC', gold:'#D9A441', tassel:'#D4628A'};
+  let stT = 0, stStarted = false;
+  const lerp = (a, b, t) => a + (b - a) * t, cl = x => Math.max(0, Math.min(1, x));
+  function stageDraw(){
+    const sec = document.getElementById('season'), sv = document.getElementById('stage');
+    if (!sec || sec.hidden) return;
+    const W = sec.clientWidth, H = sec.clientHeight, t = stT;
+    const sH = Math.min(170, Math.max(120, W * .3)), ty = Math.min(H * .4, 470);
+    const xt = lerp(W * .5, W * .2, t), tx = lerp(W * .5, W * .055, t), bx = lerp(W * .5, W * .16, t);
+    const c1 = [xt, ty * .45], c2 = [lerp(W * .5, tx + W * .09, t), ty * .78], c3 = [lerp(W * .5, tx - W * .01, t), ty + (H - ty) * .35], c4 = [bx - W * .03 * t, H * .86];
+    const edge = f => 'M' + xt * f + ' 0C' + c1[0] * f + ' ' + c1[1] + ' ' + c2[0] * f + ' ' + c2[1] + ' ' + tx * f + ' ' + ty + 'C' + c3[0] * f + ' ' + c3[1] + ' ' + c4[0] * f + ' ' + c4[1] + ' ' + bx * f + ' ' + H;
+    let panel = '<path d="M0 0L' + xt + ' 0' + edge(1).replace(/^M[^C]*/, '') + 'L0 ' + H + 'Z" fill="url(#cg)"/>';
+    [.14, .3, .45, .6, .74, .87].forEach((f, i) => panel += '<path d="' + edge(f) + '" fill="none" stroke="' + C.deep + '" stroke-width="' + W * (.022 + (i % 2) * .012) + '" opacity=".28" filter="url(#soft)"/>' +
+      '<path d="' + edge(f + .06) + '" fill="none" stroke="' + C.light + '" stroke-width="' + W * .012 + '" opacity=".55" filter="url(#soft)"/>');
+    [.38, .67, .95].forEach(f => panel += '<path d="' + edge(f) + '" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 8" opacity=".9"/>');
+    panel += '<path d="' + edge(1) + '" fill="none" stroke="' + C.deep + '" stroke-width="1.4" opacity=".55"/>' +
+      '<path d="M0 ' + (H - 5) + 'L' + bx + ' ' + (H - 5) + '" stroke="' + C.gold + '" stroke-width="8" stroke-dasharray="2 3"/>';
+    const ta = cl((t - .55) / .35);   // подхват появляется, когда кулиса собрана
+    panel += '<g opacity="' + ta + '"><path d="M-4 ' + (ty - 6) + 'Q' + tx * .6 + ' ' + (ty + 10) + ' ' + (tx + 8) + ' ' + ty + '" fill="none" stroke="' + C.gold + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M-4 ' + (ty - 6) + 'Q' + tx * .6 + ' ' + (ty + 10) + ' ' + (tx + 8) + ' ' + ty + '" fill="none" stroke="#fff3d6" stroke-width="2" stroke-dasharray="3 5" opacity=".7"/>' +
+      '<circle cx="' + (tx + 6) + '" cy="' + (ty + 4) + '" r="6" fill="' + C.gold + '"/><path d="M' + (tx + 6) + ' ' + (ty + 8) + 'v14" stroke="' + C.gold + '" stroke-width="2"/>' +
+      '<path d="M' + (tx - 2) + ' ' + (ty + 26) + 'Q' + (tx + 6) + ' ' + (ty + 14) + ' ' + (tx + 14) + ' ' + (ty + 26) + 'L' + (tx + 16) + ' ' + (ty + 58) + 'L' + (tx - 4) + ' ' + (ty + 58) + 'Z" fill="' + C.tassel + '"/>' +
+      '<path d="M' + (tx + 2) + ' ' + (ty + 32) + 'V' + (ty + 56) + 'M' + (tx + 6) + ' ' + (ty + 30) + 'V' + (ty + 57) + 'M' + (tx + 10) + ' ' + (ty + 32) + 'V' + (ty + 56) + '" stroke="#f7a8c2" stroke-width="1.2"/>' +
+      '<rect x="' + (tx - 3) + '" y="' + (ty + 24) + '" width="18" height="5" rx="2" fill="' + C.gold + '"/></g>';
+    // нити со звёздочками у краёв сцены
+    const orn = x => '<g opacity="' + ta + '"><path d="M' + x + ' ' + sH * .55 + 'V' + (sH * .55 + 120) + '" stroke="' + C.gold + '" stroke-width="2" stroke-dasharray="10 3"/>' +
+      '<circle cx="' + x + '" cy="' + (sH * .55 + 60) + '" r="4" fill="#C2456E"/><circle cx="' + x + '" cy="' + (sH * .55 + 96) + '" r="3.5" fill="#fff6ef"/>' +
+      '<path transform="translate(' + x + ' ' + (sH * .55 + 132) + ')" d="M0-13L2.6-3.5 12-6 4.5 0 12 6 2.6 3.5 0 13-2.6 3.5-12 6-4.5 0-12-6-2.6-3.5Z" fill="#F8D8E2" stroke="' + C.gold + '" stroke-width="1.2"/></g>';
+    // драпировка сверху: три полупрозрачных слоя
+    let swag = '';
+    [0, 1, 2].forEach(k => {
+      const yS = sH * (1 - k * .17), yC = sH * (.5 - k * .1);
+      const d = 'M-2 -2L' + (W + 2) + ' -2L' + (W + 2) + ' ' + yS + 'Q' + W / 2 + ' ' + (2 * yC - yS) + ' -2 ' + yS + 'Z';
+      swag += '<path d="' + d + '" fill="' + [C.deep, C.mid, C.blush][k] + '" opacity="' + [.85, .9, .95][k] + '"/>';
+      [.35, .62, .85].forEach(f => { const y1 = yS * f, yc = (2 * yC - yS) * f;
+        swag += '<path d="M-2 ' + y1 + 'Q' + W / 2 + ' ' + yc + ' ' + (W + 2) + ' ' + y1 + '" fill="none" stroke="' + (k === 2 ? C.light : C.deep) + '" stroke-width="' + (k === 2 ? 5 : 7) + '" opacity="' + (k === 2 ? .6 : .3) + '" filter="url(#soft)"/>'; });
+      swag += '<path d="M-2 ' + (yS - 4) + 'Q' + W / 2 + ' ' + (2 * yC - yS - 4) + ' ' + (W + 2) + ' ' + (yS - 4) + '" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 8" opacity=".9"/>';
     });
+    sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    sv.innerHTML = '<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="' + C.deep + '"/><stop offset=".35" stop-color="' + C.mid + '"/><stop offset="1" stop-color="' + C.blush + '"/></linearGradient>' +
+      '<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>' +
+      '<g>' + panel + orn(W * .1) + '</g><g transform="translate(' + W + ' 0) scale(-1 1)">' + panel + orn(W * .1) + '</g>' + swag;
   }
-  drawCurtains(); drawValance();
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawValance, 150); });
+  function stageRun(){
+    if (stStarted) return; stStarted = true;
+    const sec = document.getElementById('season');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stT = 1; stageDraw(); sec.classList.add('titled', 'shown'); return; }
+    const t0 = performance.now() + 500, dur = 3800, ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const tick = now => { stT = ease(cl((now - t0) / dur)); stageDraw(); if (stT < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    setTimeout(() => sec.classList.add('titled'), 500 + dur * .72);
+    setTimeout(() => sec.classList.add('shown'), 500 + dur + 1300);
+  }
+  function stageInit(){
+    const sec = document.getElementById('season');
+    stageDraw();
+    if (sec.dataset.obs) return; sec.dataset.obs = 1;
+    if ('ResizeObserver' in window) new ResizeObserver(() => stageDraw()).observe(sec);
+    if (!('IntersectionObserver' in window)) return stageRun();
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { stageRun(); io.disconnect(); } }, {threshold: .25}); io.observe(sec);
+  }
   const colls = document.getElementById('colls');
   colls.addEventListener('click', e => {
     const t = e.target.closest('.st-th button');
