@@ -166,10 +166,46 @@ footer img{width:110px;height:auto;margin:0 auto;opacity:.9}
 @media(max-width:600px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}}
 
 /* season + reviews from sheet */
-.season{position:relative;padding-bottom:30px}
 .season[hidden],.reviews[hidden]{display:none}
-.season .grid{margin-top:34px}
-.coll+.coll{margin-top:60px}
+/* paper theatre: pink pelmet, curtains open, title, big photos */
+.season{position:relative;background:var(--terra);color:var(--cream);overflow:hidden;padding:0 0 46px;isolation:isolate}
+.season::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background:radial-gradient(ellipse 70% 45% at 50% 38%,#d98a66,transparent 70%)}
+.pelmet{position:relative;z-index:4;height:58px;background:var(--pink)}
+.pelmet::after{content:"";position:absolute;left:0;right:0;top:100%;height:30px;background:radial-gradient(circle at 50% 0,var(--pink) 29px,transparent 30px) 0 0/60px 30px repeat-x;filter:drop-shadow(0 4px 3px rgba(60,25,15,.25))}
+.pelmet i{position:absolute;left:0;right:0;top:calc(100% + 26px);height:12px;background:radial-gradient(circle at 50% 50%,#E7C27A 4px,transparent 5px) 0 0/60px 12px repeat-x}
+.curtain{position:absolute;top:40px;bottom:0;width:51%;z-index:3;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 30%,rgba(255,255,255,.08) 55%,rgba(0,0,0,.14)) 0 0/46px 100%,linear-gradient(180deg,#9A2F3B,#7B1F2C);
+  transition:transform 1.6s cubic-bezier(.65,0,.25,1),border-radius 1.6s;box-shadow:0 0 26px rgba(40,10,10,.45)}
+.curtain.l{left:0;transform-origin:0 0;border-bottom-right-radius:40% 6%}
+.curtain.r{right:0;transform-origin:100% 0;border-bottom-left-radius:40% 6%}
+.curtain::after{content:"";position:absolute;top:58%;width:14px;height:22px;border-radius:50%;background:#E7C27A;opacity:0;transition:opacity .4s 1.3s}
+.curtain.l::after{right:-4px}.curtain.r::after{left:-4px}
+.season.open .curtain{transform:scaleX(.075);transition-delay:.35s}
+.season.open .curtain::after{opacity:1}
+.season .wrap{position:relative;z-index:2;padding-top:54px}
+.st-title{text-align:center;margin:0;line-height:1;opacity:0;transform:translateY(24px) scale(.96);transition:opacity .9s 1.4s,transform 1.1s 1.4s cubic-bezier(.2,.8,.2,1)}
+.st-title .k{display:block;font-family:'Kudry',serif;font-weight:400;color:var(--pink);font-size:clamp(26px,5vw,40px);letter-spacing:.04em;margin:0 0 -.1em .3em}
+.st-title .s{display:block;font-family:'Sloop',serif;font-weight:400;color:var(--pink);font-size:clamp(70px,17vw,150px);line-height:.95;text-wrap:balance}
+.season.open .st-title{opacity:1;transform:none}
+.coll+.coll{margin-top:56px}
+.st-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:30px calc(50% - min(39vw,210px)) 8px;margin:0 -20px}
+.st-track::-webkit-scrollbar{display:none}
+.st-card{flex:0 0 min(78vw,420px);scroll-snap-align:center;text-align:center;opacity:0;transform:translateY(40px);transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.season.open .st-card{opacity:1;transform:none;transition-delay:calc(1.9s + var(--n,0) * .15s)}
+.st-ph{position:relative;aspect-ratio:4/5;background:#8d4429;box-shadow:0 18px 30px rgba(50,20,10,.35)}
+.st-ph img{width:100%;height:100%;object-fit:cover}
+.st-th{display:flex;justify-content:center;gap:8px;margin:12px 0 0}
+.st-th button{width:46px;height:56px;padding:0;border:2px solid transparent;background:none;cursor:pointer;opacity:.6}
+.st-th button[aria-current=true]{border-color:var(--pink);opacity:1}
+.st-th img{width:100%;height:100%;object-fit:cover}
+.st-card h3{font-family:'Kudry',serif;font-weight:400;font-size:clamp(22px,4vw,30px);line-height:1.2;margin:16px 0 2px}
+.st-card .price{font-size:clamp(19px,3vw,23px);margin:0 0 14px}
+.st-card .want{border-color:rgba(246,226,234,.6);color:var(--pink)}
+.st-card .want:hover{background:rgba(246,226,234,.12)}
+.st-nav{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:22px}
+.st-nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(246,226,234,.6);background:none;color:var(--pink);font-size:20px;cursor:pointer}
+.st-nav span{font-size:16px;letter-spacing:.1em;min-width:4em;text-align:center}
+@media(prefers-reduced-motion:reduce){.curtain,.st-title,.st-card{transition:none!important}}
 .reviews{position:relative;padding-bottom:40px}
 .rv-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 2px 14px;position:relative;z-index:1;scrollbar-width:none}
 .rv-track::-webkit-scrollbar{display:none}
@@ -265,6 +301,8 @@ body.qz-lock{overflow:hidden}
 <div class="scal-top" style="--c:var(--pink)"></div>
 
 <section class="season" id="season" hidden>
+  <div class="pelmet" aria-hidden="true"><i></i></div>
+  <div class="curtain l" aria-hidden="true"></div><div class="curtain r" aria-hidden="true"></div>
   <div class="wrap">
     <span class="spark" style="right:-8px;top:120px;width:90px;height:110px" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C12.5 9 13.8 11 19 12 13.8 13 12.5 15 12 24 11.5 15 10.2 13 5 12 10.2 11 11.5 9 12 0Z"/></svg></span>
     <div id="colls"></div>
@@ -461,16 +499,45 @@ body.qz-lock{overflow:hidden}
   }
   tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { current = b.dataset.cat; renderCatalog(); } });
 
+  function stCard(i, n){
+    const l = pics(i), nm = esc(i.name);
+    return '<article class="st-card" style="--n:' + n + '">' +
+      '<div class="st-ph">' + (l[0] ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(l[0]) + '" alt="' + nm + '">' : '') + '</div>' +
+      (l.length > 1 ? '<div class="st-th">' + l.map((src, k) => '<button type="button" aria-label="Фото ' + (k + 1) + '" aria-current="' + (k === 0) + '" data-src="' + esc(src) + '"><img loading="lazy" referrerpolicy="no-referrer" src="' + esc(src) + '" alt=""></button>').join('') + '</div>' : '') +
+      '<h3>' + nm + '</h3><p class="price">' + esc(price(i.price)) + '</p>' +
+      '<a class="want" href="#zayavka" data-quiz data-name="' + nm + '" data-price="' + esc(price(i.price)) + '" data-photo="' + esc(l[0] || '') + '"><span class="sloop">Х</span><span class="kudry">очу такой</span></a>' +
+    '</article>';
+  }
   function renderCollections(){
     const box = document.getElementById('colls'), sec = document.getElementById('season');
     const groups = {};
-    (data.collections || []).forEach(i => { const k = i.coll || 'Сезонная коллекция'; (groups[k] = groups[k] || []).push(i); });
+    (data.collections || []).forEach(i => { const k = i.coll || 'Сезонная'; (groups[k] = groups[k] || []).push(i); });
     const names = Object.keys(groups);
     sec.hidden = !names.length;
     box.innerHTML = names.map(n =>
-      '<div class="coll"><div class="title"><span class="bgw sloop" aria-hidden="true">' + esc(n) + '</span><h2 class="kudry">КОЛЛЕКЦИЯ</h2></div>' +
-      '<div class="grid">' + groups[n].map(i => card(i, n)).join('') + '</div></div>').join('');
+      '<div class="coll"><h2 class="st-title"><span class="k">коллекция</span><span class="s">' + esc(n) + '</span></h2>' +
+      '<div class="st-track">' + groups[n].map(stCard).join('') + '</div>' +
+      (groups[n].length > 1 ? '<div class="st-nav"><button type="button" data-d="-1" aria-label="Назад">←</button><span>1 / ' + groups[n].length + '</span><button type="button" data-d="1" aria-label="Вперёд">→</button></div>' : '') +
+      '</div>').join('');
+    if (!sec.hidden && !sec.dataset.obs) {
+      sec.dataset.obs = 1;
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) sec.classList.add('open');
+      else { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { sec.classList.add('open'); io.disconnect(); } }, {threshold: .3}); io.observe(sec); }
+    }
   }
+  const colls = document.getElementById('colls');
+  colls.addEventListener('click', e => {
+    const t = e.target.closest('.st-th button');
+    if (t) { const c = t.closest('.st-card'); c.querySelector('.st-ph img').src = t.dataset.src; c.querySelectorAll('.st-th button').forEach(b => b.setAttribute('aria-current', b === t)); return; }
+    const d = e.target.closest('.st-nav button');
+    if (d) { const tr = d.closest('.coll').querySelector('.st-track'), c = tr.querySelector('.st-card'); tr.scrollBy({left: d.dataset.d * (c.offsetWidth + 18), behavior: 'smooth'}); }
+  });
+  colls.addEventListener('scroll', e => {
+    const tr = e.target; if (!tr.classList || !tr.classList.contains('st-track')) return;
+    const c = tr.querySelector('.st-card'), sp = tr.closest('.coll').querySelector('.st-nav span'); if (!c || !sp) return;
+    const n = tr.children.length, k = Math.min(n, Math.round(tr.scrollLeft / (c.offsetWidth + 18)) + 1);
+    sp.textContent = k + ' / ' + n;
+  }, true);
 
   const track = document.getElementById('rvtrack');
   function renderReviews(){
@@ -490,7 +557,7 @@ body.qz-lock{overflow:hidden}
   track.tabIndex = 0;
 
   // если фото не открылось — прячем картинку, карточка остаётся
-  document.addEventListener('error', e => { const im = e.target; if (im.tagName === 'IMG' && im.closest('#grid,#colls,#rvtrack')) im.remove(); }, true);
+  document.addEventListener('error', e => { const im = e.target; if (im.tagName === 'IMG' && im.closest('#grid,#rvtrack')) im.remove(); }, true);
 
   function apply(d){
     if (!d || !Array.isArray(d.catalog)) return;
