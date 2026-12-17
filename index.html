@@ -496,9 +496,8 @@ ym(114898729,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   // раздел находится по словам в его названии в таблице;
   // desc — текст над работами раздела, note — строчка под ценой каждой работы раздела
   const CAT_INFO = [
-    {match: /бабл|bubble|бокс|волшебств|сюрприз|наполн/i,
-     desc: 'Бабл-боксы с нарядом, игрушкой или вашим подарком — на выписку, для малышей и под ёлку ✦',
-     note: 'Наполнение оплачивается отдельно: подберём наряд или игрушку под ваш бюджет либо красиво упакуем ваш подарок ✦'},
+    {match: /бабл|bubble/i,
+     desc: 'Бабл-боксы с нарядом, игрушкой или вашим подарком — на выписку, для малышей и под ёлку ✦'},
     {match: /выписк/i,
      title: 'Самая долгожданная встреча в жизни заслуживает волшебства ✦',
      desc: 'Нежные композиции из шаров для первого дня малыша дома: с именем, датой рождения и вашими словами. Подберём оттенки под конверт, привезём к роддому или подготовим дом к возвращению — чтобы этот момент остался на фото и в сердце.'},
@@ -512,7 +511,12 @@ ym(114898729,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
      title: 'Праздник начинается в тот момент, когда ребёнок открывает глаза ✦',
      desc: 'Яркие и нежные композиции на день рождения, первый годик или любой детский праздник. Любимые герои, цифры, имена и шары под потолок — чтобы утро стало сказкой, а фото хотелось пересматривать снова и снова.'}
   ];
+  // строчка под ценой у конкретных работ (по словам в названии работы)
+  const ITEM_NOTES = [
+    [/волшебство\s*внутри/i, 'Наполнение оплачивается отдельно: подберём наряд или игрушку под ваш бюджет либо красиво упакуем ваш подарок ✦']
+  ];
   // ======================================
+  const itemNote = i => (ITEM_NOTES.find(n => n[0].test(String(i.name || ''))) || [])[1] || (catInfo(i.cat) || {}).note || '';
   const catInfo = c => CAT_INFO.find(n => n.match.test(String(c || '')));
   const TR = {а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
   const slug = c => String(c).toLowerCase().split('').map(ch => TR[ch] !== undefined ? TR[ch] : ch).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -522,7 +526,7 @@ ym(114898729,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       '<div class="ph">' + phs(i) + '</div>' +
       '<p class="cat sloop">' + esc(String(label || '').toLowerCase()) + '</p>' +
       '<h3>' + esc(i.name) + '</h3>' +
-      '<p class="price">' + esc(price(i.price)) + (catInfo(i.cat) && catInfo(i.cat).note ? '<span class="fill">' + esc(catInfo(i.cat).note) + '</span>' : '') + '</p>' +
+      '<p class="price">' + esc(price(i.price)) + (itemNote(i) ? '<span class="fill">' + esc(itemNote(i)) + '</span>' : '') + '</p>' +
       '<a class="want" href="#zayavka" data-quiz data-name="' + esc(i.name) + '" data-price="' + esc(price(i.price)) + '" data-photo="' + esc(pics(i)[0] || '') + '"><span class="sloop">Х</span><span class="kudry">очу такой</span></a>' +
     '</article>';
 
