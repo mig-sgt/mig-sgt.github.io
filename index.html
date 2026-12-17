@@ -280,6 +280,9 @@ body.qz-lock{overflow:hidden}
 .ck{position:fixed;left:12px;right:12px;bottom:86px;z-index:60;max-width:520px;margin:0 auto;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:rgba(251,246,241,.97);box-shadow:0 8px 26px rgba(60,25,15,.18);font-size:13px;line-height:1.35;color:var(--choc)}
 .ck[hidden]{display:none}.ck p{margin:0;flex:1}.ck a{color:var(--terra)}
 .ck button{flex:none;border:0;border-radius:999px;background:var(--terra);color:#fff;padding:9px 16px;font:inherit;font-size:13px;cursor:pointer}
+.cat-note{max-width:520px;margin:-6px auto 26px;padding:12px 18px;border-radius:18px;background:rgba(255,255,255,.55);border:1px solid var(--line);text-align:center;font-size:15px;line-height:1.45;color:var(--choc)}
+.cat-note[hidden]{display:none}
+.card .fill{display:block;white-space:normal;font-size:13px;line-height:1.3;color:var(--terra);margin-top:4px}
 </style>
 <!-- Yandex.Metrika counter -->
 <script>
@@ -326,6 +329,7 @@ ym(114898729,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     </div>
     <p class="lead">цвета и надписи можно изменить —<br>напишите об этом в заявке</p>
     <div class="tabs" role="group" aria-label="Разделы каталога" id="tabs"></div>
+    <p class="cat-note" id="catNote" hidden></p>
     <div class="grid" id="grid"></div>
     <p class="note">Цена указана за набор без учёта доставки.<br>Минимальная сумма для заказа — 2 000 ₽</p>
     <p class="facts"><span>Доставка по городу 350 ₽</span><svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0C12.5 9 13.8 11 19 12 13.8 13 12.5 15 12 24 11.5 15 10.2 13 5 12 10.2 11 11.5 9 12 0Z"/></svg><span>Самовывоз Тюменский тракт, 19</span></p>
@@ -486,12 +490,19 @@ ym(114898729,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     sl.scrollTo({left: k * sl.clientWidth, behavior: 'smooth'});
   });
 
+  // пояснения к разделам каталога: раздел находится по словам в названии
+  const CAT_NOTES = [
+    [/сюрприз|наполн|внутр|баблс|bubble|упаковк|подар/i,
+     'Наполнение внутрь шара — игрушка, одежда или другой подарок — оплачивается отдельно. Напишите в заявке, что хотите вложить, и мы рассчитаем итоговую стоимость.',
+     'наполнение оплачивается отдельно']
+  ];
+  const catNote = c => CAT_NOTES.find(n => n[0].test(String(c || '')));
   const card = (i, label) =>
     '<article class="card">' +
       '<div class="ph">' + phs(i) + '</div>' +
       '<p class="cat sloop">' + esc(String(label || '').toLowerCase()) + '</p>' +
       '<h3>' + esc(i.name) + '</h3>' +
-      '<p class="price">' + esc(price(i.price)) + '</p>' +
+      '<p class="price">' + esc(price(i.price)) + (catNote(i.cat) ? '<span class="fill">' + esc(catNote(i.cat)[2]) + '</span>' : '') + '</p>' +
       '<a class="want" href="#zayavka" data-quiz data-name="' + esc(i.name) + '" data-price="' + esc(price(i.price)) + '" data-photo="' + esc(pics(i)[0] || '') + '"><span class="sloop">Х</span><span class="kudry">очу такой</span></a>' +
     '</article>';
 
@@ -504,6 +515,8 @@ ym(114898729,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     tabs.innerHTML = cats.length > 2 ? cats.map(c => '<button class="tab" type="button" aria-pressed="' + (c === current) + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') : '';
     const list = current === 'Все' ? items : items.filter(i => i.cat === current);
     grid.innerHTML = list.map(i => card(i, i.cat)).join('');
+    const nt = current !== 'Все' && catNote(current), ne = document.getElementById('catNote');
+    ne.hidden = !nt; ne.textContent = nt ? nt[1] : '';
   }
   tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { current = b.dataset.cat; renderCatalog(); } });
 
