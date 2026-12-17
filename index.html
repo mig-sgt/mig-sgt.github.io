@@ -490,19 +490,25 @@ ym(114898729,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     sl.scrollTo({left: k * sl.clientWidth, behavior: 'smooth'});
   });
 
-  // пояснения к разделам каталога: раздел находится по словам в названии
-  const CAT_NOTES = [
-    [/сюрприз|наполн|внутр|баблс|bubble|упаковк|подар/i,
-     'Наполнение внутрь шара — игрушка, одежда или другой подарок — оплачивается отдельно. Напишите в заявке, что хотите вложить, и мы рассчитаем итоговую стоимость.',
-     'наполнение оплачивается отдельно']
+  // ===== ОПИСАНИЯ РАЗДЕЛОВ КАТАЛОГА =====
+  // раздел находится по словам в его названии в таблице;
+  // desc — текст над работами раздела, note — строчка под ценой каждой работы раздела
+  const CAT_INFO = [
+    {match: /бабл|bubble|бокс|волшебств|сюрприз|наполн/i,
+     desc: 'Бабл-боксы с нарядом, игрушкой или вашим подарком — на выписку, для малышей и под ёлку ✦',
+     note: 'Наполнение оплачивается отдельно: подберём наряд или игрушку под ваш бюджет либо красиво упакуем ваш подарок ✦'}
   ];
-  const catNote = c => CAT_NOTES.find(n => n[0].test(String(c || '')));
+  // ======================================
+  const catInfo = c => CAT_INFO.find(n => n.match.test(String(c || '')));
+  const TR = {а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+  const slug = c => String(c).toLowerCase().split('').map(ch => TR[ch] !== undefined ? TR[ch] : ch).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  let wantCat = (location.hash.match(/^#r-(.+)$/) || [])[1] || '';
   const card = (i, label) =>
     '<article class="card">' +
       '<div class="ph">' + phs(i) + '</div>' +
       '<p class="cat sloop">' + esc(String(label || '').toLowerCase()) + '</p>' +
       '<h3>' + esc(i.name) + '</h3>' +
-      '<p class="price">' + esc(price(i.price)) + (catNote(i.cat) ? '<span class="fill">' + esc(catNote(i.cat)[2]) + '</span>' : '') + '</p>' +
+      '<p class="price">' + esc(price(i.price)) + (catInfo(i.cat) && catInfo(i.cat).note ? '<span class="fill">' + esc(catInfo(i.cat).note) + '</span>' : '') + '</p>' +
       '<a class="want" href="#zayavka" data-quiz data-name="' + esc(i.name) + '" data-price="' + esc(price(i.price)) + '" data-photo="' + esc(pics(i)[0] || '') + '"><span class="sloop">Х</span><span class="kudry">очу такой</span></a>' +
     '</article>';
 
@@ -511,14 +517,17 @@ ym(114898729,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   function renderCatalog(){
     const items = data.catalog || [];
     const cats = ['Все', ...new Set(items.map(i => i.cat).filter(Boolean))];
+    let jump = false;
+    if (wantCat) { const c = cats.find(c => slug(c) === decodeURIComponent(wantCat)); if (c) { current = c; wantCat = ''; jump = true; } }
     if (!cats.includes(current)) current = 'Все';
     tabs.innerHTML = cats.length > 2 ? cats.map(c => '<button class="tab" type="button" aria-pressed="' + (c === current) + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') : '';
     const list = current === 'Все' ? items : items.filter(i => i.cat === current);
     grid.innerHTML = list.map(i => card(i, i.cat)).join('');
-    const nt = current !== 'Все' && catNote(current), ne = document.getElementById('catNote');
-    ne.hidden = !nt; ne.textContent = nt ? nt[1] : '';
+    const nt = current !== 'Все' && catInfo(current), ne = document.getElementById('catNote');
+    ne.hidden = !(nt && nt.desc); ne.textContent = nt && nt.desc ? nt.desc : '';
+    if (jump) setTimeout(() => document.getElementById('catalog').scrollIntoView({behavior: 'smooth'}), 300);
   }
-  tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { current = b.dataset.cat; renderCatalog(); } });
+  tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { current = b.dataset.cat; renderCatalog(); try { history.replaceState(null, '', current === 'Все' ? location.pathname + location.search : '#r-' + slug(current)); } catch (er) {} } });
 
   function stCard(i, n){
     const l = pics(i), nm = esc(i.name);
